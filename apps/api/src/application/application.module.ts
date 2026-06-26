@@ -1,0 +1,72 @@
+import { Module } from '@nestjs/common';
+import { InfrastructureModule } from '../infrastructure/infrastructure.module';
+import { LoginUseCase } from './auth/login.use-case';
+import { LogoutUseCase } from './auth/logout.use-case';
+import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
+import {
+  CreateProjectUseCase,
+  DeleteProjectUseCase,
+  GetProjectUseCase,
+  ListProjectsUseCase,
+  UpdateProjectUseCase,
+} from './projects/project.use-cases';
+import { GetDashboardUseCase, GetProjectDashboardUseCase } from './dashboard/dashboard.use-cases';
+import { CreateUserUseCase } from './users/create-user.use-case';
+import { GetUserUseCase, ListUsersUseCase } from './users/list-get-users.use-case';
+import { DeleteUserUseCase, UpdateUserUseCase } from './users/update-delete-users.use-case';
+import {
+  CreateWorkspaceUseCase,
+  DeleteWorkspaceUseCase,
+  GetWorkspaceUseCase,
+  ListWorkspacesUseCase,
+  UpdateWorkspaceUseCase,
+} from './workspaces/workspace.use-cases';
+
+@Module({
+  imports: [InfrastructureModule],
+  providers: [
+    LoginUseCase,
+    RefreshTokenUseCase,
+    LogoutUseCase,
+    ListUsersUseCase,
+    GetUserUseCase,
+    CreateUserUseCase,
+    UpdateUserUseCase,
+    DeleteUserUseCase,
+    ListWorkspacesUseCase,
+    GetWorkspaceUseCase,
+    CreateWorkspaceUseCase,
+    UpdateWorkspaceUseCase,
+    DeleteWorkspaceUseCase,
+    GetDashboardUseCase,
+    GetProjectDashboardUseCase,
+    ListProjectsUseCase,
+    GetProjectUseCase,
+    CreateProjectUseCase,
+    UpdateProjectUseCase,
+    DeleteProjectUseCase,
+  ],
+  exports: [
+    LoginUseCase,
+    RefreshTokenUseCase,
+    LogoutUseCase,
+    ListUsersUseCase,
+    GetUserUseCase,
+    CreateUserUseCase,
+    UpdateUserUseCase,
+    DeleteUserUseCase,
+    ListWorkspacesUseCase,
+    GetWorkspaceUseCase,
+    CreateWorkspaceUseCase,
+    UpdateWorkspaceUseCase,
+    DeleteWorkspaceUseCase,
+    GetDashboardUseCase,
+    GetProjectDashboardUseCase,
+    ListProjectsUseCase,
+    GetProjectUseCase,
+    CreateProjectUseCase,
+    UpdateProjectUseCase,
+    DeleteProjectUseCase,
+  ],
+})
+export class ApplicationModule {}

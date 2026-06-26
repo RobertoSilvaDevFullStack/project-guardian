@@ -1,0 +1,443 @@
+# PROJECT GUARDIAN
+
+# TASKS.md
+
+Status: Active
+
+Purpose: Execution Backlog
+
+---
+
+# CURRENT PHASE
+
+```txt
+PHASE 1
+CORE PLATFORM
+```
+
+Current Sprint:
+
+```txt
+SPRINT 1.3 — Dashboard (Complete)
+PHASE 2 — Project Scanner (Next)
+```
+
+---
+
+# PRIORITY LEGEND
+
+```txt
+P0 = Critical
+
+P1 = High
+
+P2 = Medium
+
+P3 = Low
+```
+
+---
+
+# SPRINT 0.1
+
+## Repository Setup
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [ ] Create GitHub repository
+- [ ] Configure repository description
+- [x] Configure license
+- [x] Configure README
+- [x] Configure issue templates
+- [x] Configure pull request template
+
+---
+
+## Monorepo
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Create PNPM workspace
+- [x] Configure workspace packages
+- [x] Configure root package.json
+- [x] Configure tsconfig base
+- [x] Configure environment strategy
+- [x] Configure Turborepo
+
+---
+
+## Code Quality
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Configure ESLint
+- [x] Configure Prettier
+- [x] Configure Husky
+- [x] Configure Lint Staged
+- [x] Configure Commitlint
+
+---
+
+## CI
+
+Priority:
+
+```txt
+P1
+```
+
+Tasks:
+
+- [x] GitHub Actions
+- [x] Lint Workflow
+- [x] Build Workflow
+
+---
+
+# SPRINT 0.2
+
+## Backend
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Create NestJS app
+- [x] Configure Swagger
+- [x] Configure ValidationPipe
+- [x] Configure ConfigModule
+- [x] Configure Health Check
+
+---
+
+## Frontend
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Create Next.js app
+- [x] Configure Tailwind
+- [x] Configure Shadcn
+- [x] Configure TanStack Query
+- [x] Configure Layout
+
+---
+
+# SPRINT 0.3
+
+## Database
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Configure PostgreSQL
+- [x] Configure Prisma
+- [x] Create first migration
+
+---
+
+## Entities
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Users
+- [x] Workspaces
+- [x] Projects
+
+---
+
+## Authentication Foundation
+
+Priority:
+
+```txt
+P1
+```
+
+Tasks:
+
+- [x] JWT Strategy
+- [x] Refresh Token Strategy
+- [x] Password Hashing
+
+---
+
+# SPRINT 1.1
+
+## Authentication
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Login Endpoint
+- [x] Refresh Endpoint
+- [x] Logout Endpoint
+
+---
+
+## RBAC
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] ADMIN Role
+- [x] MANAGER Role
+- [x] VIEWER Role
+
+---
+
+# SPRINT 1.2
+
+## Workspaces
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Create Workspace
+- [x] Update Workspace
+- [x] Delete Workspace
+- [x] List Workspaces
+
+---
+
+## Projects
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] Create Project
+- [x] Update Project
+- [x] Delete Project
+- [x] List Projects
+
+---
+
+# SPRINT 1.3
+
+## Dashboard
+
+Priority:
+
+```txt
+P1
+```
+
+Tasks:
+
+- [x] Total Projects Widget
+- [x] Project Status Widget
+- [x] Recent Activity Widget
+
+---
+
+# MVP CHECKPOINT
+
+Before continuing, validate:
+
+- [x] Authentication Working
+- [x] RBAC Working
+- [ ] PostgreSQL Working (docker-compose ready — start Docker Desktop)
+- [x] Prisma Working
+- [x] Swagger Working
+- [x] Frontend Working
+
+---
+
+# SPRINT 2.1
+
+## Scanner Module
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [ ] Filesystem Reader
+- [ ] Project Discovery Service
+- [ ] Package.json Reader
+
+---
+
+## Detection
+
+Tasks:
+
+- [ ] PNPM Detection
+- [ ] NPM Detection
+- [ ] Yarn Detection
+
+---
+
+# SPRINT 2.2
+
+## Project Analysis
+
+Tasks:
+
+- [ ] Framework Detection
+- [ ] Node Version Detection
+- [ ] Package Manager Detection
+
+---
+
+# SPRINT 3
+
+## Dependency Module
+
+Tasks:
+
+- [ ] Dependency Scan
+- [ ] Dependency History
+- [ ] Dependency Update
+
+---
+
+# SPRINT 4
+
+## Build Module
+
+Tasks:
+
+- [ ] Build Runner
+- [ ] Build History
+- [ ] Build Logs
+
+---
+
+# SPRINT 5
+
+## Git Module
+
+Tasks:
+
+- [ ] Git Pull
+- [ ] Git Commit
+- [ ] Git Push
+
+---
+
+# MVP DEFINITION OF DONE
+
+The MVP is complete when:
+
+- [ ] Project Discovery Works
+- [ ] Dependency Scan Works
+- [ ] Dependency Update Works
+- [ ] Build Execution Works
+- [ ] Git Integration Works
+- [ ] Dashboard Works
+- [ ] Audit Logs Work
+
+---
+
+# FUTURE TASKS
+
+Do not start before MVP completion.
+
+---
+
+## Guardian Agents
+
+- [ ] Agent CRUD
+- [ ] Agent Execution
+- [ ] Agent Memory
+- [ ] Agent Recommendations
+
+---
+
+## Infrastructure Monitoring
+
+- [ ] Docker Monitoring
+- [ ] VPS Monitoring
+- [ ] SSL Monitoring
+
+---
+
+## Security Guardian
+
+- [ ] Dependency Audit
+- [ ] Secret Detection
+- [ ] Security Recommendations
+
+---
+
+## Auto Remediation
+
+- [ ] Patch Suggestions
+- [ ] Pull Request Generation
+- [ ] Human Approval Workflow
+
+---
+
+# RULE
+
+Before starting any task:
+
+1. Read IMPLEMENTATION_PLAN.md
+2. Confirm current Sprint
+3. Validate Architecture
+4. Validate Security Requirements
+5. Implement incrementally
+
+No feature should skip this process.
