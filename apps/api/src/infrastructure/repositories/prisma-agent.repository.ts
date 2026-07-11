@@ -23,12 +23,13 @@ function toProjectAgent(record: {
   isDefault: boolean;
   createdAt: Date;
   updatedAt: Date;
-  provider: { name: string; type: AiProviderType };
+  provider: { name: string; slug: string; type: AiProviderType };
 }): ProjectAgent {
   return new ProjectAgent(
     record.id,
     record.projectId,
     record.providerId,
+    record.provider.slug,
     record.provider.name,
     record.name,
     record.slug,
@@ -44,7 +45,7 @@ function toProjectAgent(record: {
 }
 
 const agentInclude = {
-  provider: { select: { name: true, type: true } },
+  provider: { select: { name: true, slug: true, type: true } },
 } as const;
 
 @Injectable()

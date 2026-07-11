@@ -18,13 +18,13 @@ GUARDIAN AGENTS
 Current Sprint:
 
 ```txt
-SPRINT 8 — Agent CRUD (Complete)
+SPRINT 9 — Agent Execution (Complete)
 ```
 
 Previous:
 
 ```txt
-SPRINT 7 — Audit Module (Complete)
+SPRINT 8 — Agent CRUD (Complete)
 ```
 
 ---
@@ -344,6 +344,26 @@ Tasks:
 
 ---
 
+# SPRINT 9
+
+## Guardian Agents — Execution
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] ProjectAgentRun Prisma model + migration
+- [x] Mock AI provider service (local dev)
+- [x] POST /agents/{id}/run
+- [x] GET /agents/{id}/runs
+- [x] GET /agent-runs/{id}
+
+---
+
 # MVP CHECKPOINT
 
 Before continuing, validate:
@@ -457,7 +477,7 @@ Do not start before MVP completion.
 ## Guardian Agents
 
 - [x] Agent CRUD
-- [ ] Agent Execution
+- [x] Agent Execution
 - [ ] Agent Memory
 - [ ] Agent Recommendations
 

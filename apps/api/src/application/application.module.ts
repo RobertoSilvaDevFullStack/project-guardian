@@ -35,6 +35,11 @@ import {
   ListAgentsUseCase,
   UpdateAgentUseCase,
 } from './agents/agent.use-cases';
+import {
+  GetAgentRunUseCase,
+  ListAgentRunsUseCase,
+  RunAgentUseCase,
+} from './agents/agent-run.use-cases';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -103,6 +108,9 @@ import {
     GetAgentUseCase,
     UpdateAgentUseCase,
     DeleteAgentUseCase,
+    RunAgentUseCase,
+    ListAgentRunsUseCase,
+    GetAgentRunUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -148,6 +156,9 @@ import {
     GetAgentUseCase,
     UpdateAgentUseCase,
     DeleteAgentUseCase,
+    RunAgentUseCase,
+    ListAgentRunsUseCase,
+    GetAgentRunUseCase,
   ],
 })
 export class ApplicationModule {}

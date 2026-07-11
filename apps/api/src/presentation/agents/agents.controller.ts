@@ -19,16 +19,24 @@ import {
   ListAgentsUseCase,
   UpdateAgentUseCase,
 } from '../../application/agents/agent.use-cases';
+import {
+  ListAgentRunsUseCase,
+  RunAgentUseCase,
+} from '../../application/agents/agent-run.use-cases';
 import { Roles } from '../../infrastructure/auth/auth.decorators';
 import {
   AgentIdParamDto,
   AgentResponseDto,
+  AgentRunResponseDto,
   CreateAgentDto,
+  ListAgentRunsQueryDto,
   ListAgentsQueryDto,
+  PaginatedAgentRunsResponseDto,
   PaginatedAgentsResponseDto,
+  RunAgentDto,
   UpdateAgentDto,
 } from './dto/agents.dto';
-import { toAgentResponseDto } from './agents.mapper';
+import { toAgentResponseDto, toAgentRunResponseDto } from './agents.mapper';
 
 @ApiTags('Guardian Agents')
 @ApiBearerAuth()
@@ -40,6 +48,8 @@ export class AgentsController {
     private readonly createAgentUseCase: CreateAgentUseCase,
     private readonly updateAgentUseCase: UpdateAgentUseCase,
     private readonly deleteAgentUseCase: DeleteAgentUseCase,
+    private readonly runAgentUseCase: RunAgentUseCase,
+    private readonly listAgentRunsUseCase: ListAgentRunsUseCase,
   ) {}
 
   @Get()
@@ -58,6 +68,44 @@ export class AgentsController {
 
     return {
       data: result.agents.map(toAgentResponseDto),
+      meta: { page, limit, total: result.total },
+    };
+  }
+
+  @Post(':id/run')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @ApiOperation({ summary: 'Run guardian agent' })
+  @ApiOkResponse({ type: AgentRunResponseDto })
+  async run(
+    @Param() params: AgentIdParamDto,
+    @Body() dto: RunAgentDto,
+  ): Promise<AgentRunResponseDto> {
+    const run = await this.runAgentUseCase.execute({
+      agentId: params.id,
+      input: dto.input,
+      triggerType: dto.triggerType,
+    });
+    return toAgentRunResponseDto(run);
+  }
+
+  @Get(':id/runs')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VIEWER)
+  @ApiOperation({ summary: 'List agent execution history' })
+  @ApiOkResponse({ type: PaginatedAgentRunsResponseDto })
+  async listRuns(
+    @Param() params: AgentIdParamDto,
+    @Query() query: ListAgentRunsQueryDto,
+  ): Promise<PaginatedAgentRunsResponseDto> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const result = await this.listAgentRunsUseCase.execute({
+      agentId: params.id,
+      page,
+      limit,
+    });
+
+    return {
+      data: result.runs.map(toAgentRunResponseDto),
       meta: { page, limit, total: result.total },
     };
   }

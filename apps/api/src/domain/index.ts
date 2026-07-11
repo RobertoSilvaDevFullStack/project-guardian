@@ -13,7 +13,14 @@ export {
   type AuditActor,
   type AuditResultKind,
 } from './entities/audit-log.entity';
-export { AiProvider, ProjectAgent, type AiProviderKind } from './entities/agent.entity';
+export {
+  AiProvider,
+  ProjectAgent,
+  ProjectAgentRun,
+  type AgentRunStatusKind,
+  type AgentRunTriggerKind,
+  type AiProviderKind,
+} from './entities/agent.entity';
 export {
   ProjectDependency,
   DependencyScanRun,
@@ -81,6 +88,13 @@ export {
   type UpdateAgentData,
 } from './repositories/agent.repository';
 export {
+  AGENT_RUN_REPOSITORY,
+  type AgentRunRepository,
+  type CreateAgentRunInput,
+  type ListAgentRunsFilter,
+  type PaginatedAgentRuns,
+} from './repositories/agent-run.repository';
+export {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRecord,
   type RefreshTokenRepository,
@@ -99,4 +113,10 @@ export {
   type ProjectDashboardStats,
   type DashboardRepository,
 } from './repositories/dashboard.repository';
+export {
+  AI_PROVIDER_SERVICE,
+  type AgentExecutionInput,
+  type AgentExecutionResult,
+  type AiProviderService,
+} from './services/ai-provider.service.interface';
 export { slugify } from './services/slug.util';

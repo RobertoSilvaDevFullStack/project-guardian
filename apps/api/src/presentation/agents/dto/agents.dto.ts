@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsInt,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -161,6 +162,9 @@ export class AgentResponseDto {
   providerId!: string;
 
   @ApiProperty()
+  providerSlug!: string;
+
+  @ApiProperty()
   providerName!: string;
 
   @ApiProperty()
@@ -197,6 +201,96 @@ export class AgentResponseDto {
 export class PaginatedAgentsResponseDto {
   @ApiProperty({ type: [AgentResponseDto] })
   data!: AgentResponseDto[];
+
+  @ApiProperty()
+  meta!: {
+    page: number;
+    limit: number;
+    total: number;
+  };
+}
+
+const AGENT_RUN_TRIGGERS = [
+  'manual',
+  'cron',
+  'build_failed',
+  'scan_completed',
+  'dependency_update',
+] as const;
+
+export class RunAgentDto {
+  @ApiPropertyOptional({ example: 'Analyze project health and suggest next actions' })
+  @IsOptional()
+  @IsString()
+  input?: string;
+
+  @ApiPropertyOptional({ enum: AGENT_RUN_TRIGGERS, default: 'manual' })
+  @IsOptional()
+  @IsIn(AGENT_RUN_TRIGGERS)
+  triggerType?: (typeof AGENT_RUN_TRIGGERS)[number];
+}
+
+export class ListAgentRunsQueryDto {
+  @ApiPropertyOptional({ default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({ default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+}
+
+export class AgentRunIdParamDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  id!: string;
+}
+
+export class AgentRunResponseDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  agentId!: string;
+
+  @ApiProperty()
+  agentName!: string;
+
+  @ApiProperty({ enum: ['success', 'failed', 'cancelled', 'running'] })
+  status!: 'success' | 'failed' | 'cancelled' | 'running';
+
+  @ApiProperty({ enum: AGENT_RUN_TRIGGERS })
+  triggerType!: (typeof AGENT_RUN_TRIGGERS)[number];
+
+  @ApiProperty({ nullable: true })
+  input!: string | null;
+
+  @ApiProperty({ nullable: true })
+  output!: string | null;
+
+  @ApiProperty()
+  startedAt!: Date;
+
+  @ApiProperty({ nullable: true })
+  finishedAt!: Date | null;
+
+  @ApiProperty({ nullable: true })
+  durationMs!: number | null;
+
+  @ApiProperty()
+  createdAt!: Date;
+}
+
+export class PaginatedAgentRunsResponseDto {
+  @ApiProperty({ type: [AgentRunResponseDto] })
+  data!: AgentRunResponseDto[];
 
   @ApiProperty()
   meta!: {

@@ -71,6 +71,21 @@ enum AiProviderType {
   MOCK
 }
 
+enum AgentRunStatus {
+  SUCCESS
+  FAILED
+  CANCELLED
+  RUNNING
+}
+
+enum AgentRunTrigger {
+  MANUAL
+  CRON
+  BUILD_FAILED
+  SCAN_COMPLETED
+  DEPENDENCY_UPDATE
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   email         String         @unique @db.VarChar(255)
@@ -278,7 +293,25 @@ model ProjectAgent {
   deletedAt    DateTime?  @map("deleted_at")
   project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   provider     AiProvider @relation(fields: [providerId], references: [id])
+  runs         ProjectAgentRun[]
 
   @@index([projectId])
   @@map("project_agents")
+}
+
+model ProjectAgentRun {
+  id          String          @id @default(uuid()) @db.Uuid
+  agentId     String          @map("agent_id") @db.Uuid
+  status      AgentRunStatus
+  triggerType AgentRunTrigger @map("trigger_type")
+  input       String?         @db.Text
+  output      String?         @db.Text
+  startedAt   DateTime        @map("started_at")
+  finishedAt  DateTime?       @map("finished_at")
+  durationMs  Int?            @map("duration_ms")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  agent       ProjectAgent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, startedAt])
+  @@map("project_agent_runs")
 }

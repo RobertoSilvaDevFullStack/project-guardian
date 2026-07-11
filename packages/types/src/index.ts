@@ -171,6 +171,7 @@ export interface AgentEntity {
   id: string;
   projectId: string;
   providerId: string;
+  providerSlug: string;
   providerName: string;
   name: string;
   slug: string;
@@ -211,5 +212,38 @@ export interface UpdateAgentInput {
 
 export interface PaginatedAgentsResponse {
   data: AgentEntity[];
+  meta: PaginationMeta;
+}
+
+export type AgentRunStatusKind = 'success' | 'failed' | 'cancelled' | 'running';
+
+export type AgentRunTriggerKind =
+  | 'manual'
+  | 'cron'
+  | 'build_failed'
+  | 'scan_completed'
+  | 'dependency_update';
+
+export interface AgentRunEntity {
+  id: string;
+  agentId: string;
+  agentName: string;
+  status: AgentRunStatusKind;
+  triggerType: AgentRunTriggerKind;
+  input: string | null;
+  output: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  durationMs: number | null;
+  createdAt: string;
+}
+
+export interface RunAgentInput {
+  input?: string;
+  triggerType?: AgentRunTriggerKind;
+}
+
+export interface PaginatedAgentRunsResponse {
+  data: AgentRunEntity[];
   meta: PaginationMeta;
 }
