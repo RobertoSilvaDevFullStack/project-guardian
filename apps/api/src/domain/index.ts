@@ -3,6 +3,11 @@ export { Workspace } from './entities/workspace.entity';
 export { Project } from './entities/project.entity';
 export { BuildRun, type BuildLogs, type BuildRunStatus } from './entities/build.entity';
 export {
+  GitOperationRun,
+  type GitOperationKind,
+  type GitOperationRunStatus,
+} from './entities/git.entity';
+export {
   ProjectDependency,
   DependencyScanRun,
   DependencyUpdateRun,
@@ -46,6 +51,13 @@ export {
   type ListBuildHistoryFilter,
   type PaginatedBuildRuns,
 } from './repositories/build.repository';
+export {
+  GIT_REPOSITORY,
+  type CreateGitOperationRunInput,
+  type GitRepository,
+  type ListGitHistoryFilter,
+  type PaginatedGitOperations,
+} from './repositories/git.repository';
 export {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRecord,

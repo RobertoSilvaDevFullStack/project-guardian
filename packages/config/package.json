@@ -5,6 +5,7 @@
   "license": "MIT",
   "exports": {
     "./typescript/base.json": "./typescript/base.json",
+    "./typescript/library.json": "./typescript/library.json",
     "./typescript/tsconfig.base.json": "./typescript/tsconfig.base.json",
     "./typescript/nestjs.json": "./typescript/nestjs.json",
     "./typescript/nextjs.json": "./typescript/nextjs.json",

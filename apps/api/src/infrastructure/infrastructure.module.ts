@@ -7,6 +7,7 @@ import {
   BUILD_REPOSITORY,
   DASHBOARD_REPOSITORY,
   DEPENDENCY_REPOSITORY,
+  GIT_REPOSITORY,
   PROJECT_REPOSITORY,
   REFRESH_TOKEN_REPOSITORY,
   USER_REPOSITORY,
@@ -22,6 +23,7 @@ import { RolesGuard } from './auth/roles.guard';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { PrismaBuildRepository } from './repositories/prisma-build.repository';
+import { PrismaGitRepository } from './repositories/prisma-git.repository';
 import { PrismaDependencyRepository } from './repositories/prisma-dependency.repository';
 import { PrismaDashboardRepository } from './repositories/prisma-dashboard.repository';
 import { PrismaRefreshTokenRepository } from './repositories/prisma-refresh-token.repository';
@@ -58,6 +60,7 @@ import { PrismaWorkspaceRepository } from './repositories/prisma-workspace.repos
     { provide: PROJECT_REPOSITORY, useClass: PrismaProjectRepository },
     { provide: DEPENDENCY_REPOSITORY, useClass: PrismaDependencyRepository },
     { provide: BUILD_REPOSITORY, useClass: PrismaBuildRepository },
+    { provide: GIT_REPOSITORY, useClass: PrismaGitRepository },
     { provide: DASHBOARD_REPOSITORY, useClass: PrismaDashboardRepository },
     { provide: REFRESH_TOKEN_REPOSITORY, useClass: PrismaRefreshTokenRepository },
     { provide: PASSWORD_HASHER, useClass: Argon2PasswordHasher },
@@ -73,6 +76,7 @@ import { PrismaWorkspaceRepository } from './repositories/prisma-workspace.repos
     PROJECT_REPOSITORY,
     DEPENDENCY_REPOSITORY,
     BUILD_REPOSITORY,
+    GIT_REPOSITORY,
     DASHBOARD_REPOSITORY,
     REFRESH_TOKEN_REPOSITORY,
     PASSWORD_HASHER,

@@ -17,6 +17,12 @@ import {
   ListBuildHistoryUseCase,
   RunBuildUseCase,
 } from './builds/build.use-cases';
+import {
+  CommitGitUseCase,
+  ListGitHistoryUseCase,
+  PullGitUseCase,
+  PushGitUseCase,
+} from './git/git.use-cases';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -73,6 +79,10 @@ import {
     ListBuildHistoryUseCase,
     GetBuildUseCase,
     GetBuildLogsUseCase,
+    PullGitUseCase,
+    CommitGitUseCase,
+    PushGitUseCase,
+    ListGitHistoryUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -106,6 +116,10 @@ import {
     ListBuildHistoryUseCase,
     GetBuildUseCase,
     GetBuildLogsUseCase,
+    PullGitUseCase,
+    CommitGitUseCase,
+    PushGitUseCase,
+    ListGitHistoryUseCase,
   ],
 })
 export class ApplicationModule {}

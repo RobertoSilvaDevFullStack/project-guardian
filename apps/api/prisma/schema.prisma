@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
 enum UserRole {
@@ -30,6 +31,17 @@ enum DependencyUpdateStatus {
 }
 
 enum BuildStatus {
+  SUCCESS
+  FAILED
+}
+
+enum GitOperationType {
+  PULL
+  COMMIT
+  PUSH
+}
+
+enum GitOperationStatus {
   SUCCESS
   FAILED
 }
@@ -92,6 +104,7 @@ model Project {
   dependencyUpdates DependencyUpdateRun[]
   dependencyScans DependencyScanRun[]
   builds         BuildRun[]
+  gitOperations  GitOperationRun[]
 
   @@unique([workspaceId, slug])
   @@index([workspaceId])
@@ -166,4 +179,24 @@ model BuildRun {
 
   @@index([projectId, startedAt])
   @@map("build_runs")
+}
+
+model GitOperationRun {
+  id          String             @id @default(uuid()) @db.Uuid
+  projectId   String             @map("project_id") @db.Uuid
+  operation   GitOperationType
+  status      GitOperationStatus
+  command     String             @db.VarChar(255)
+  message     String?            @db.VarChar(500)
+  stdout      String?            @db.Text
+  stderr      String?            @db.Text
+  exitCode    Int?               @map("exit_code")
+  startedAt   DateTime           @map("started_at")
+  completedAt DateTime?          @map("completed_at")
+  durationMs  Int?               @map("duration_ms")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  project     Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, startedAt])
+  @@map("git_operation_runs")
 }

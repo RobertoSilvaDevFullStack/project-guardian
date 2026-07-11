@@ -23,6 +23,7 @@
   "dependencies": {
     "@guardian/build": "workspace:*",
     "@guardian/dependencies": "workspace:*",
+    "@guardian/git": "workspace:*",
     "@guardian/scanner": "workspace:*",
     "@guardian/shared": "workspace:*",
     "@guardian/types": "workspace:*",
