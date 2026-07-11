@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { InfrastructureModule } from '../infrastructure/infrastructure.module';
+import { DiscoverProjectsUseCase } from './scanner/discover-projects.use-case';
+import { RegisterDiscoveredProjectsUseCase } from './scanner/register-discovered-projects.use-case';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -45,6 +47,8 @@ import {
     CreateProjectUseCase,
     UpdateProjectUseCase,
     DeleteProjectUseCase,
+    DiscoverProjectsUseCase,
+    RegisterDiscoveredProjectsUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -67,6 +71,8 @@ import {
     CreateProjectUseCase,
     UpdateProjectUseCase,
     DeleteProjectUseCase,
+    DiscoverProjectsUseCase,
+    RegisterDiscoveredProjectsUseCase,
   ],
 })
 export class ApplicationModule {}

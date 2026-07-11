@@ -1,16 +1,25 @@
 'use client';
 
-import { useState, type FormEvent, type ReactElement } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ApiError } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
 
 export default function LoginPage(): ReactElement {
-  const { login } = useAuth();
+  const router = useRouter();
+  const { login, isLoggedIn, isLoading } = useAuth();
   const [email, setEmail] = useState('admin@guardian.dev');
   const [password, setPassword] = useState('Admin@Guardian123');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && isLoggedIn) {
+      router.replace('/');
+    }
+  }, [isLoading, isLoggedIn, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -19,11 +28,23 @@ export default function LoginPage(): ReactElement {
 
     try {
       await login(email, password);
-    } catch {
-      setError('Invalid credentials. Check email and password.');
+    } catch (err) {
+      if (err instanceof ApiError && err.status >= 500) {
+        setError('Service unavailable. Try again in a moment.');
+      } else {
+        setError('Invalid credentials. Check email and password.');
+      }
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (isLoading || isLoggedIn) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-muted-foreground">
+        Loading...
+      </div>
+    );
   }
 
   return (

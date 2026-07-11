@@ -21,6 +21,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@guardian/scanner": "workspace:*",
     "@guardian/shared": "workspace:*",
     "@guardian/types": "workspace:*",
     "@nestjs/common": "^11.0.12",

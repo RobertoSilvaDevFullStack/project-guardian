@@ -6,7 +6,8 @@ import type { ReactElement } from 'react';
 import { AuthGuard } from '@/components/auth/auth-guard';
 import { AppShell } from '@/components/layout/app-shell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { fetchDashboard } from '@/lib/api-client';
+import { ApiError, fetchDashboard } from '@/lib/api-client';
+import { useAuth } from '@/providers/auth-provider';
 
 function formatActivityType(type: string): string {
   switch (type) {
@@ -22,11 +23,21 @@ function formatActivityType(type: string): string {
 }
 
 function DashboardContent(): ReactElement {
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { isLoggedIn } = useAuth();
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['dashboard'],
     queryFn: fetchDashboard,
+    enabled: isLoggedIn,
     refetchInterval: 60_000,
+    retry: (failureCount, err) => {
+      if (err instanceof ApiError && err.status === 401) {
+        return false;
+      }
+      return failureCount < 1;
+    },
   });
+
+  const sessionExpired = isError && error instanceof ApiError && error.status === 401;
 
   return (
     <AppShell>
@@ -37,13 +48,16 @@ function DashboardContent(): ReactElement {
         </div>
 
         {isLoading && <p className="text-sm text-muted-foreground">Loading dashboard...</p>}
-        {isError && (
+        {isError && !sessionExpired && (
           <p className="text-sm text-red-600">
             Failed to load dashboard.{' '}
             <button type="button" onClick={() => refetch()} className="underline">
               Retry
             </button>
           </p>
+        )}
+        {sessionExpired && (
+          <p className="text-sm text-muted-foreground">Session expired. Redirecting to login...</p>
         )}
 
         {data && (

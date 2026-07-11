@@ -2,14 +2,19 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { login as apiLogin } from '@/lib/api-client';
-import { clearTokens, isAuthenticated, setTokens } from '@/lib/auth-storage';
+import {
+  login as apiLogin,
+  logout as apiLogout,
+  refreshSession,
+  setSessionExpiredHandler,
+} from '@/lib/api-client';
+import { clearTokens, isAccessTokenExpired, isAuthenticated, setTokens } from '@/lib/auth-storage';
 
 interface AuthContextValue {
   isLoggedIn: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -20,24 +25,58 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    setIsLoggedIn(isAuthenticated());
-    setIsLoading(false);
+    setSessionExpiredHandler(() => {
+      setIsLoggedIn(false);
+      router.replace('/login');
+    });
+
+    return () => setSessionExpiredHandler(null);
+  }, [router]);
+
+  useEffect(() => {
+    async function bootstrapSession(): Promise<void> {
+      if (!isAuthenticated()) {
+        setIsLoggedIn(false);
+        setIsLoading(false);
+        return;
+      }
+
+      if (isAccessTokenExpired()) {
+        try {
+          await refreshSession();
+        } catch {
+          clearTokens();
+          setIsLoggedIn(false);
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      setIsLoggedIn(true);
+      setIsLoading(false);
+    }
+
+    void bootstrapSession();
   }, []);
 
   const login = useCallback(
     async (email: string, password: string) => {
       const response = await apiLogin(email, password);
-      setTokens(response.accessToken, response.refreshToken);
+      setTokens(response.accessToken, response.refreshToken, response.expiresIn);
       setIsLoggedIn(true);
       router.push('/');
     },
     [router],
   );
 
-  const logout = useCallback(() => {
-    clearTokens();
-    setIsLoggedIn(false);
-    router.push('/login');
+  const logout = useCallback(async () => {
+    try {
+      await apiLogout();
+    } finally {
+      clearTokens();
+      setIsLoggedIn(false);
+      router.push('/login');
+    }
   }, [router]);
 
   return (

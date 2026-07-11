@@ -7,7 +7,7 @@ export function HeaderActions(): React.ReactElement {
   const { logout } = useAuth();
 
   return (
-    <Button variant="outline" size="sm" onClick={logout}>
+    <Button variant="outline" size="sm" onClick={() => void logout()}>
       Sign out
     </Button>
   );

@@ -11,15 +11,20 @@ Purpose: Execution Backlog
 # CURRENT PHASE
 
 ```txt
-PHASE 1
-CORE PLATFORM
+PHASE 2
+SCANNER & ANALYSIS
 ```
 
 Current Sprint:
 
 ```txt
-SPRINT 1.3 — Dashboard (Complete)
-PHASE 2 — Project Scanner (Next)
+SPRINT 2.2 — Project Analysis (In Progress)
+```
+
+Previous:
+
+```txt
+SPRINT 2.1 — Scanner Module (Complete)
 ```
 
 ---
@@ -50,7 +55,7 @@ P0
 
 Tasks:
 
-- [ ] Create GitHub repository
+- [x] Create GitHub repository
 - [ ] Configure repository description
 - [x] Configure license
 - [x] Configure README
@@ -292,9 +297,9 @@ Tasks:
 
 Before continuing, validate:
 
-- [x] Authentication Working
+- [x] Authentication Working (API + frontend refresh/401 handling)
 - [x] RBAC Working
-- [ ] PostgreSQL Working (docker-compose ready — start Docker Desktop)
+- [x] PostgreSQL Working (requires `docker compose up -d`)
 - [x] Prisma Working
 - [x] Swagger Working
 - [x] Frontend Working
@@ -313,9 +318,10 @@ P0
 
 Tasks:
 
-- [ ] Filesystem Reader
-- [ ] Project Discovery Service
-- [ ] Package.json Reader
+- [x] Filesystem Reader
+- [x] Project Discovery Service
+- [x] Package.json Reader
+- [x] Scanner ↔ Projects integration (POST /scanner/register)
 
 ---
 
@@ -323,9 +329,9 @@ Tasks:
 
 Tasks:
 
-- [ ] PNPM Detection
-- [ ] NPM Detection
-- [ ] Yarn Detection
+- [x] PNPM Detection
+- [x] NPM Detection
+- [x] Yarn Detection
 
 ---
 
@@ -335,9 +341,9 @@ Tasks:
 
 Tasks:
 
-- [ ] Framework Detection
-- [ ] Node Version Detection
-- [ ] Package Manager Detection
+- [x] Framework Detection
+- [x] Node Version Detection
+- [x] Package Manager Detection
 
 ---
 
@@ -381,7 +387,7 @@ Tasks:
 
 The MVP is complete when:
 
-- [ ] Project Discovery Works
+- [x] Project Discovery Works
 - [ ] Dependency Scan Works
 - [ ] Dependency Update Works
 - [ ] Build Execution Works

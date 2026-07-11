@@ -52,6 +52,16 @@ export class PrismaProjectRepository implements ProjectRepository {
     return record ? toProject(record) : null;
   }
 
+  async findByWorkspaceAndLocalPath(
+    workspaceId: string,
+    localPath: string,
+  ): Promise<Project | null> {
+    const record = await this.prisma.project.findFirst({
+      where: { workspaceId, localPath, deletedAt: null },
+    });
+    return record ? toProject(record) : null;
+  }
+
   async findAll(filter: {
     page: number;
     limit: number;

@@ -35,6 +35,7 @@ export interface PaginatedProjects {
 export interface ProjectRepository {
   findById(id: string): Promise<Project | null>;
   findByWorkspaceAndSlug(workspaceId: string, slug: string): Promise<Project | null>;
+  findByWorkspaceAndLocalPath(workspaceId: string, localPath: string): Promise<Project | null>;
   findAll(filter: ListProjectsFilter): Promise<PaginatedProjects>;
   create(data: CreateProjectData): Promise<Project>;
   update(id: string, data: UpdateProjectData): Promise<Project>;
