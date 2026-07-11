@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ApplicationModule } from '../application/application.module';
 import { InfrastructureModule } from '../infrastructure/infrastructure.module';
+import { BuildsModule } from './builds/builds.module';
 import { DependenciesModule } from './dependencies/dependencies.module';
 import { ScannerModule } from './scanner/scanner.module';
 import { AuthModule } from './auth/auth.module';
@@ -22,6 +23,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     DashboardModule,
     ScannerModule,
     DependenciesModule,
+    BuildsModule,
   ],
 })
 export class PresentationModule {}

@@ -1,6 +1,7 @@
 export { User, type UserWithPassword } from './entities/user.entity';
 export { Workspace } from './entities/workspace.entity';
 export { Project } from './entities/project.entity';
+export { BuildRun, type BuildLogs, type BuildRunStatus } from './entities/build.entity';
 export {
   ProjectDependency,
   DependencyScanRun,
@@ -38,6 +39,13 @@ export {
   type PaginatedDependencyUpdates,
   type SaveDependencyScanInput,
 } from './repositories/dependency.repository';
+export {
+  BUILD_REPOSITORY,
+  type BuildRepository,
+  type CreateBuildRunInput,
+  type ListBuildHistoryFilter,
+  type PaginatedBuildRuns,
+} from './repositories/build.repository';
 export {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRecord,

@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import {
+  BUILD_REPOSITORY,
   DASHBOARD_REPOSITORY,
   DEPENDENCY_REPOSITORY,
   PROJECT_REPOSITORY,
@@ -20,6 +21,7 @@ import { JwtTokenService } from './auth/jwt-token.service';
 import { RolesGuard } from './auth/roles.guard';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { PrismaBuildRepository } from './repositories/prisma-build.repository';
 import { PrismaDependencyRepository } from './repositories/prisma-dependency.repository';
 import { PrismaDashboardRepository } from './repositories/prisma-dashboard.repository';
 import { PrismaRefreshTokenRepository } from './repositories/prisma-refresh-token.repository';
@@ -55,6 +57,7 @@ import { PrismaWorkspaceRepository } from './repositories/prisma-workspace.repos
     { provide: WORKSPACE_REPOSITORY, useClass: PrismaWorkspaceRepository },
     { provide: PROJECT_REPOSITORY, useClass: PrismaProjectRepository },
     { provide: DEPENDENCY_REPOSITORY, useClass: PrismaDependencyRepository },
+    { provide: BUILD_REPOSITORY, useClass: PrismaBuildRepository },
     { provide: DASHBOARD_REPOSITORY, useClass: PrismaDashboardRepository },
     { provide: REFRESH_TOKEN_REPOSITORY, useClass: PrismaRefreshTokenRepository },
     { provide: PASSWORD_HASHER, useClass: Argon2PasswordHasher },
@@ -69,6 +72,7 @@ import { PrismaWorkspaceRepository } from './repositories/prisma-workspace.repos
     WORKSPACE_REPOSITORY,
     PROJECT_REPOSITORY,
     DEPENDENCY_REPOSITORY,
+    BUILD_REPOSITORY,
     DASHBOARD_REPOSITORY,
     REFRESH_TOKEN_REPOSITORY,
     PASSWORD_HASHER,

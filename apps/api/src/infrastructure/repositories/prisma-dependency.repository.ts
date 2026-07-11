@@ -112,7 +112,7 @@ export class PrismaDependencyRepository implements DependencyRepository {
   async saveScan(input: SaveDependencyScanInput): Promise<DependencyScanRun> {
     const scannedAt = input.scannedAt;
 
-    await this.prisma.$transaction(async (tx) => {
+    const createdScanRun = await this.prisma.$transaction(async (tx) => {
       for (const dependency of input.dependencies) {
         await tx.projectDependency.upsert({
           where: {
@@ -150,7 +150,7 @@ export class PrismaDependencyRepository implements DependencyRepository {
         });
       }
 
-      await tx.dependencyScanRun.create({
+      return tx.dependencyScanRun.create({
         data: {
           projectId: input.projectId,
           totalCount: input.dependencies.length,
@@ -160,16 +160,7 @@ export class PrismaDependencyRepository implements DependencyRepository {
       });
     });
 
-    const latestScan = await this.prisma.dependencyScanRun.findFirst({
-      where: { projectId: input.projectId },
-      orderBy: { scannedAt: 'desc' },
-    });
-
-    if (!latestScan) {
-      throw new Error('Failed to persist dependency scan run');
-    }
-
-    return toDependencyScanRun(latestScan);
+    return toDependencyScanRun(createdScanRun);
   }
 
   async listUpdateHistory(filter: ListDependencyHistoryFilter): Promise<{

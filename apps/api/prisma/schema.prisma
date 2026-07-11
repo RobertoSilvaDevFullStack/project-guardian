@@ -29,6 +29,11 @@ enum DependencyUpdateStatus {
   FAILED
 }
 
+enum BuildStatus {
+  SUCCESS
+  FAILED
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   email         String         @unique @db.VarChar(255)
@@ -86,6 +91,7 @@ model Project {
   dependencies   ProjectDependency[]
   dependencyUpdates DependencyUpdateRun[]
   dependencyScans DependencyScanRun[]
+  builds         BuildRun[]
 
   @@unique([workspaceId, slug])
   @@index([workspaceId])
@@ -140,4 +146,24 @@ model DependencyUpdateRun {
 
   @@index([projectId, startedAt])
   @@map("dependency_update_runs")
+}
+
+model BuildRun {
+  id             String          @id @default(uuid()) @db.Uuid
+  projectId      String          @map("project_id") @db.Uuid
+  status         BuildStatus
+  packageManager PackageManager? @map("package_manager")
+  command        String          @db.VarChar(255)
+  scriptName     String          @default("build") @map("script_name") @db.VarChar(100)
+  stdout         String?         @db.Text
+  stderr         String?         @db.Text
+  exitCode       Int?            @map("exit_code")
+  startedAt      DateTime        @map("started_at")
+  completedAt    DateTime?       @map("completed_at")
+  durationMs     Int?            @map("duration_ms")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, startedAt])
+  @@map("build_runs")
 }

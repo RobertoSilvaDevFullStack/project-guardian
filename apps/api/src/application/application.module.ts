@@ -11,6 +11,12 @@ import {
   ListDependencyHistoryUseCase,
   UpdateDependenciesUseCase,
 } from './dependencies/dependency-update.use-cases';
+import {
+  GetBuildLogsUseCase,
+  GetBuildUseCase,
+  ListBuildHistoryUseCase,
+  RunBuildUseCase,
+} from './builds/build.use-cases';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -63,6 +69,10 @@ import {
     ListDependencyScanHistoryUseCase,
     UpdateDependenciesUseCase,
     ListDependencyHistoryUseCase,
+    RunBuildUseCase,
+    ListBuildHistoryUseCase,
+    GetBuildUseCase,
+    GetBuildLogsUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -92,6 +102,10 @@ import {
     ListDependencyScanHistoryUseCase,
     UpdateDependenciesUseCase,
     ListDependencyHistoryUseCase,
+    RunBuildUseCase,
+    ListBuildHistoryUseCase,
+    GetBuildUseCase,
+    GetBuildLogsUseCase,
   ],
 })
 export class ApplicationModule {}
