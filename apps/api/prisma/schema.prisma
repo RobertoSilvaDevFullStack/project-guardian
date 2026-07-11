@@ -19,6 +19,16 @@ enum PackageManager {
   YARN
 }
 
+enum DependencyType {
+  PRODUCTION
+  DEVELOPMENT
+}
+
+enum DependencyUpdateStatus {
+  SUCCESS
+  FAILED
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   email         String         @unique @db.VarChar(255)
@@ -73,8 +83,61 @@ model Project {
   updatedAt      DateTime        @updatedAt @map("updated_at")
   deletedAt      DateTime?       @map("deleted_at")
   workspace      Workspace       @relation(fields: [workspaceId], references: [id])
+  dependencies   ProjectDependency[]
+  dependencyUpdates DependencyUpdateRun[]
+  dependencyScans DependencyScanRun[]
 
   @@unique([workspaceId, slug])
   @@index([workspaceId])
   @@map("projects")
+}
+
+model ProjectDependency {
+  id             String         @id @default(uuid()) @db.Uuid
+  projectId      String         @map("project_id") @db.Uuid
+  name           String         @db.VarChar(255)
+  declaredVersion String        @map("declared_version") @db.VarChar(100)
+  currentVersion String?        @map("current_version") @db.VarChar(100)
+  wantedVersion  String?        @map("wanted_version") @db.VarChar(100)
+  latestVersion  String?        @map("latest_version") @db.VarChar(100)
+  type           DependencyType
+  isOutdated     Boolean        @default(false) @map("is_outdated")
+  scannedAt      DateTime       @map("scanned_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, name, type])
+  @@index([projectId])
+  @@map("project_dependencies")
+}
+
+model DependencyScanRun {
+  id            String   @id @default(uuid()) @db.Uuid
+  projectId     String   @map("project_id") @db.Uuid
+  totalCount    Int      @map("total_count")
+  outdatedCount Int      @map("outdated_count")
+  scannedAt     DateTime @map("scanned_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, scannedAt])
+  @@map("dependency_scan_runs")
+}
+
+model DependencyUpdateRun {
+  id             String                 @id @default(uuid()) @db.Uuid
+  projectId      String                 @map("project_id") @db.Uuid
+  status         DependencyUpdateStatus
+  packageManager PackageManager?        @map("package_manager")
+  command        String                 @db.VarChar(255)
+  stdout         String?                @db.Text
+  stderr         String?                @db.Text
+  startedAt      DateTime               @map("started_at")
+  completedAt    DateTime?              @map("completed_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  project        Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, startedAt])
+  @@map("dependency_update_runs")
 }

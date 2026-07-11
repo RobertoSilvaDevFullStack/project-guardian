@@ -21,6 +21,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@guardian/dependencies": "workspace:*",
     "@guardian/scanner": "workspace:*",
     "@guardian/shared": "workspace:*",
     "@guardian/types": "workspace:*",

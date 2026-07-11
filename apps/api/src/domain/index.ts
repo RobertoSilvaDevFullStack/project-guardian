@@ -2,6 +2,13 @@ export { User, type UserWithPassword } from './entities/user.entity';
 export { Workspace } from './entities/workspace.entity';
 export { Project } from './entities/project.entity';
 export {
+  ProjectDependency,
+  DependencyScanRun,
+  DependencyUpdateRun,
+  type DependencyKind,
+  type DependencyUpdateStatus,
+} from './entities/dependency.entity';
+export {
   USER_REPOSITORY,
   type CreateUserData,
   type PaginatedUsers,
@@ -23,6 +30,14 @@ export {
   type UpdateProjectData,
   type ProjectRepository,
 } from './repositories/project.repository';
+export {
+  DEPENDENCY_REPOSITORY,
+  type CreateDependencyUpdateRunInput,
+  type DependencyRepository,
+  type ListDependencyHistoryFilter,
+  type PaginatedDependencyUpdates,
+  type SaveDependencyScanInput,
+} from './repositories/dependency.repository';
 export {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRecord,

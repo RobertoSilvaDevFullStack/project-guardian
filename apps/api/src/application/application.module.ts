@@ -2,6 +2,15 @@ import { Module } from '@nestjs/common';
 import { InfrastructureModule } from '../infrastructure/infrastructure.module';
 import { DiscoverProjectsUseCase } from './scanner/discover-projects.use-case';
 import { RegisterDiscoveredProjectsUseCase } from './scanner/register-discovered-projects.use-case';
+import {
+  ListDependenciesUseCase,
+  ListDependencyScanHistoryUseCase,
+  ScanDependenciesUseCase,
+} from './dependencies/dependency-scan.use-cases';
+import {
+  ListDependencyHistoryUseCase,
+  UpdateDependenciesUseCase,
+} from './dependencies/dependency-update.use-cases';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -49,6 +58,11 @@ import {
     DeleteProjectUseCase,
     DiscoverProjectsUseCase,
     RegisterDiscoveredProjectsUseCase,
+    ScanDependenciesUseCase,
+    ListDependenciesUseCase,
+    ListDependencyScanHistoryUseCase,
+    UpdateDependenciesUseCase,
+    ListDependencyHistoryUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -73,6 +87,11 @@ import {
     DeleteProjectUseCase,
     DiscoverProjectsUseCase,
     RegisterDiscoveredProjectsUseCase,
+    ScanDependenciesUseCase,
+    ListDependenciesUseCase,
+    ListDependencyScanHistoryUseCase,
+    UpdateDependenciesUseCase,
+    ListDependencyHistoryUseCase,
   ],
 })
 export class ApplicationModule {}
