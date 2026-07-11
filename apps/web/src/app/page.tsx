@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, CheckCircle2, FolderKanban, XCircle } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -8,22 +9,11 @@ import { AppShell } from '@/components/layout/app-shell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ApiError, fetchDashboard } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
-
-function formatActivityType(type: string): string {
-  switch (type) {
-    case 'PROJECT_CREATED':
-      return 'Project created';
-    case 'PROJECT_UPDATED':
-      return 'Project updated';
-    case 'WORKSPACE_CREATED':
-      return 'Workspace created';
-    default:
-      return type;
-  }
-}
+import { useLocale } from '@/providers/locale-provider';
 
 function DashboardContent(): ReactElement {
   const { isLoggedIn } = useAuth();
+  const { t, dateLocale } = useLocale();
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['dashboard'],
     queryFn: fetchDashboard,
@@ -39,25 +29,38 @@ function DashboardContent(): ReactElement {
 
   const sessionExpired = isError && error instanceof ApiError && error.status === 401;
 
+  function formatActivityType(type: string): string {
+    switch (type) {
+      case 'PROJECT_CREATED':
+        return t('dashboard.activityProjectCreated');
+      case 'PROJECT_UPDATED':
+        return t('dashboard.activityProjectUpdated');
+      case 'WORKSPACE_CREATED':
+        return t('dashboard.activityWorkspaceCreated');
+      default:
+        return type;
+    }
+  }
+
   return (
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">Overview of your monitored projects</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t('dashboard.title')}</h1>
+          <p className="text-muted-foreground">{t('dashboard.subtitle')}</p>
         </div>
 
-        {isLoading && <p className="text-sm text-muted-foreground">Loading dashboard...</p>}
+        {isLoading && <p className="text-sm text-muted-foreground">{t('dashboard.loading')}</p>}
         {isError && !sessionExpired && (
           <p className="text-sm text-red-600">
-            Failed to load dashboard.{' '}
+            {t('dashboard.loadFailed')}{' '}
             <button type="button" onClick={() => refetch()} className="underline">
-              Retry
+              {t('common.retry')}
             </button>
           </p>
         )}
         {sessionExpired && (
-          <p className="text-sm text-muted-foreground">Session expired. Redirecting to login...</p>
+          <p className="text-sm text-muted-foreground">{t('dashboard.sessionExpired')}</p>
         )}
 
         {data && (
@@ -65,61 +68,88 @@ function DashboardContent(): ReactElement {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Total Projects</CardTitle>
+                  <CardTitle className="text-sm font-medium">
+                    {t('dashboard.totalProjects')}
+                  </CardTitle>
                   <FolderKanban className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{data.projects}</div>
-                  <p className="text-xs text-muted-foreground">{data.workspaces} workspaces</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('common.workspaces', { count: data.workspaces })}
+                  </p>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
+                  <CardTitle className="text-sm font-medium">
+                    {t('dashboard.activeProjects')}
+                  </CardTitle>
                   <CheckCircle2 className="h-4 w-4 text-green-600" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{data.healthyProjects}</div>
-                  <p className="text-xs text-muted-foreground">Projects marked as active</p>
+                  <p className="text-xs text-muted-foreground">{t('dashboard.activeHint')}</p>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Inactive Projects</CardTitle>
+                  <CardTitle className="text-sm font-medium">
+                    {t('dashboard.inactiveProjects')}
+                  </CardTitle>
                   <XCircle className="h-4 w-4 text-red-600" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{data.failedProjects}</div>
-                  <p className="text-xs text-muted-foreground">Projects marked as inactive</p>
+                  <p className="text-xs text-muted-foreground">{t('dashboard.inactiveHint')}</p>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Last Scan</CardTitle>
+                  <CardTitle className="text-sm font-medium">{t('dashboard.lastScan')}</CardTitle>
                   <Activity className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{data.lastScan ? 'Available' : '—'}</div>
+                  <div className="text-2xl font-bold">
+                    {data.lastScan ? t('common.available') : '—'}
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    {data.lastScan ?? 'Scanner not yet configured (Sprint 2)'}
+                    {data.lastScan
+                      ? new Date(data.lastScan).toLocaleString(dateLocale)
+                      : t('dashboard.lastScanHint')}
                   </p>
                 </CardContent>
               </Card>
             </div>
 
+            {data.projects === 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('dashboard.getStartedTitle')}</CardTitle>
+                  <CardDescription>{t('dashboard.getStartedDescription')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Link
+                    href="/settings"
+                    className="text-sm font-medium text-primary underline underline-offset-4"
+                  >
+                    {t('dashboard.getStartedAction')}
+                  </Link>
+                </CardContent>
+              </Card>
+            )}
+
             <Card>
               <CardHeader>
-                <CardTitle>Recent Activity</CardTitle>
-                <CardDescription>Latest project and workspace changes</CardDescription>
+                <CardTitle>{t('dashboard.recentActivity')}</CardTitle>
+                <CardDescription>{t('dashboard.recentActivityDescription')}</CardDescription>
               </CardHeader>
               <CardContent>
                 {data.recentActivity.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No activity yet. Create a workspace or project.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{t('dashboard.noActivity')}</p>
                 ) : (
                   <ul className="space-y-3">
                     {data.recentActivity.map((item) => (
@@ -132,7 +162,7 @@ function DashboardContent(): ReactElement {
                           <p className="text-muted-foreground">{formatActivityType(item.type)}</p>
                         </div>
                         <time className="text-xs text-muted-foreground">
-                          {new Date(item.timestamp).toLocaleString()}
+                          {new Date(item.timestamp).toLocaleString(dateLocale)}
                         </time>
                       </li>
                     ))}

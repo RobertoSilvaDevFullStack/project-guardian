@@ -26,6 +26,20 @@ async function main(): Promise<void> {
     },
   });
 
+  await prisma.workspace.upsert({
+    where: { slug: 'default' },
+    update: {
+      name: 'Default',
+      description: 'Default monitoring workspace',
+      deletedAt: null,
+    },
+    create: {
+      name: 'Default',
+      slug: 'default',
+      description: 'Default monitoring workspace',
+    },
+  });
+
   console.log(`Seeded admin user: ${email}`);
 }
 

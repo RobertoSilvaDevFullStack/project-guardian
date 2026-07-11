@@ -56,6 +56,68 @@ export interface GlobalDashboardResponse {
   recentActivity: DashboardActivityItem[];
 }
 
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export interface PaginatedWorkspacesResponse {
+  data: WorkspaceEntity[];
+  meta: PaginationMeta;
+}
+
+export interface PaginatedProjectsResponse {
+  data: ProjectEntity[];
+  meta: PaginationMeta;
+}
+
+export interface CreateWorkspaceInput {
+  name: string;
+  slug?: string;
+  description?: string;
+}
+
+export interface ProjectAnalysis {
+  framework: string;
+  nodeVersion: string | null;
+  packageManagerField: string | null;
+}
+
+export interface DiscoveredProject {
+  rootPath: string;
+  packageJsonPath: string;
+  packageManager: string;
+  packageJson: {
+    name?: string;
+    version?: string;
+    private?: boolean;
+    engines?: { node?: string };
+    packageManager?: string;
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  analysis: ProjectAnalysis;
+}
+
+export interface DiscoverProjectsResponse {
+  projects: DiscoveredProject[];
+  count: number;
+}
+
+export interface RegisterDiscoveredProjectsResponse {
+  discovered: number;
+  created: number;
+  updated: number;
+  projects: ProjectEntity[];
+}
+
+export interface RegisterDiscoveredProjectsInput {
+  workspaceId: string;
+  rootPath: string;
+  maxDepth?: number;
+}
+
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;

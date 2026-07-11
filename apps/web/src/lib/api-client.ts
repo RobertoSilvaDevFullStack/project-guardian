@@ -1,4 +1,15 @@
-import type { AuthResponse, GlobalDashboardResponse, HealthCheckResponse } from '@guardian/types';
+import type {
+  AuthResponse,
+  CreateWorkspaceInput,
+  DiscoverProjectsResponse,
+  GlobalDashboardResponse,
+  HealthCheckResponse,
+  PaginatedProjectsResponse,
+  PaginatedWorkspacesResponse,
+  RegisterDiscoveredProjectsInput,
+  RegisterDiscoveredProjectsResponse,
+  WorkspaceEntity,
+} from '@guardian/types';
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './auth-storage';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
@@ -29,6 +40,22 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler | null):
 function handleSessionExpired(): void {
   clearTokens();
   onSessionExpired?.();
+}
+
+async function parseErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: string | string[] };
+    if (Array.isArray(body.message)) {
+      return body.message.join(', ');
+    }
+    if (body.message) {
+      return body.message;
+    }
+  } catch {
+    // Ignore JSON parse errors.
+  }
+
+  return `API request failed: ${response.status}`;
 }
 
 async function refreshAccessToken(): Promise<AuthResponse> {
@@ -103,7 +130,8 @@ async function apiRequest<T>(
       handleSessionExpired();
     }
 
-    throw new ApiError(`API request failed: ${response.status}`, response.status);
+    const message = await parseErrorMessage(response);
+    throw new ApiError(message, response.status);
   }
 
   if (response.status === 204) {
@@ -161,6 +189,51 @@ export async function logout(): Promise<void> {
 
 export async function fetchDashboard(): Promise<GlobalDashboardResponse> {
   return apiRequest<GlobalDashboardResponse>('/dashboard');
+}
+
+export async function fetchWorkspaces(page = 1, limit = 50): Promise<PaginatedWorkspacesResponse> {
+  return apiRequest<PaginatedWorkspacesResponse>(`/workspaces?page=${page}&limit=${limit}`);
+}
+
+export async function createWorkspace(input: CreateWorkspaceInput): Promise<WorkspaceEntity> {
+  return apiRequest<WorkspaceEntity>('/workspaces', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchProjects(params?: {
+  page?: number;
+  limit?: number;
+  workspaceId?: string;
+}): Promise<PaginatedProjectsResponse> {
+  const search = new URLSearchParams();
+  search.set('page', String(params?.page ?? 1));
+  search.set('limit', String(params?.limit ?? 50));
+  if (params?.workspaceId) {
+    search.set('workspaceId', params.workspaceId);
+  }
+
+  return apiRequest<PaginatedProjectsResponse>(`/projects?${search.toString()}`);
+}
+
+export async function discoverProjects(
+  rootPath: string,
+  maxDepth?: number,
+): Promise<DiscoverProjectsResponse> {
+  return apiRequest<DiscoverProjectsResponse>('/scanner/discover', {
+    method: 'POST',
+    body: JSON.stringify({ rootPath, maxDepth }),
+  });
+}
+
+export async function registerDiscoveredProjects(
+  input: RegisterDiscoveredProjectsInput,
+): Promise<RegisterDiscoveredProjectsResponse> {
+  return apiRequest<RegisterDiscoveredProjectsResponse>('/scanner/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
 
 export { API_BASE_URL };

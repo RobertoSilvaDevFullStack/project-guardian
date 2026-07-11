@@ -19,13 +19,17 @@ export class PrismaDashboardRepository implements DashboardRepository {
       healthyProjects,
       failedProjects,
       workspaces,
+      pendingDependencies,
       recentProjects,
       recentWorkspaces,
+      lastDependencyScan,
+      lastProjectUpdate,
     ] = await Promise.all([
       this.prisma.project.count({ where: notDeleted }),
       this.prisma.project.count({ where: { ...notDeleted, isActive: true } }),
       this.prisma.project.count({ where: { ...notDeleted, isActive: false } }),
       this.prisma.workspace.count({ where: notDeleted }),
+      this.prisma.projectDependency.count({ where: { isOutdated: true } }),
       this.prisma.project.findMany({
         where: notDeleted,
         orderBy: { updatedAt: 'desc' },
@@ -38,20 +42,49 @@ export class PrismaDashboardRepository implements DashboardRepository {
         take: 3,
         select: { id: true, name: true, createdAt: true },
       }),
+      this.prisma.dependencyScanRun.findFirst({
+        orderBy: { scannedAt: 'desc' },
+        select: { scannedAt: true },
+      }),
+      this.prisma.project.findFirst({
+        where: notDeleted,
+        orderBy: { updatedAt: 'desc' },
+        select: { updatedAt: true },
+      }),
     ]);
 
     const recentActivity = this.buildRecentActivity(recentProjects, recentWorkspaces);
+    const lastScan = this.resolveLastScan(
+      lastDependencyScan?.scannedAt ?? null,
+      lastProjectUpdate?.updatedAt ?? null,
+    );
 
     return {
       projects,
       healthyProjects,
       failedProjects,
       workspaces,
-      pendingDependencies: 0,
+      pendingDependencies,
       activeAgents: 0,
-      lastScan: null,
+      lastScan,
       recentActivity,
     };
+  }
+
+  private resolveLastScan(
+    dependencyScanAt: Date | null,
+    projectUpdatedAt: Date | null,
+  ): string | null {
+    const candidates = [dependencyScanAt, projectUpdatedAt].filter(
+      (value): value is Date => value instanceof Date,
+    );
+
+    if (candidates.length === 0) {
+      return null;
+    }
+
+    const latest = candidates.sort((a, b) => b.getTime() - a.getTime())[0];
+    return latest.toISOString();
   }
 
   async getProjectStats(projectId: string): Promise<ProjectDashboardStats | null> {

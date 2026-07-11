@@ -11,20 +11,20 @@ Purpose: Execution Backlog
 # CURRENT PHASE
 
 ```txt
-PHASE 5
-GIT INTEGRATION
+PHASE 6
+DASHBOARD & OPERATIONS
 ```
 
 Current Sprint:
 
 ```txt
-SPRINT 5 — Git Module (Complete)
+SPRINT 6 — Dashboard Integration (Complete)
 ```
 
 Previous:
 
 ```txt
-SPRINT 4 — Build Module (Complete)
+SPRINT 5 — Git Module (Complete)
 ```
 
 ---
@@ -290,6 +290,9 @@ Tasks:
 - [x] Total Projects Widget
 - [x] Project Status Widget
 - [x] Recent Activity Widget
+- [x] Scanner Settings UI (monitor path + register)
+- [x] Projects List Page
+- [x] i18n pt-BR default with EN toggle
 
 ---
 
@@ -392,7 +395,7 @@ The MVP is complete when:
 - [x] Dependency Update Works
 - [x] Build Execution Works
 - [x] Git Integration Works
-- [ ] Dashboard Works
+- [x] Dashboard Works
 - [ ] Audit Logs Work
 
 ---
