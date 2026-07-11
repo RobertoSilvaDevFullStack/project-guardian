@@ -23,6 +23,11 @@ import {
   PullGitUseCase,
   PushGitUseCase,
 } from './git/git.use-cases';
+import {
+  GetAuditLogUseCase,
+  ListAuditLogsUseCase,
+  RecordAuditLogUseCase,
+} from './audit/audit-log.use-cases';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -83,6 +88,9 @@ import {
     CommitGitUseCase,
     PushGitUseCase,
     ListGitHistoryUseCase,
+    RecordAuditLogUseCase,
+    ListAuditLogsUseCase,
+    GetAuditLogUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -120,6 +128,9 @@ import {
     CommitGitUseCase,
     PushGitUseCase,
     ListGitHistoryUseCase,
+    RecordAuditLogUseCase,
+    ListAuditLogsUseCase,
+    GetAuditLogUseCase,
   ],
 })
 export class ApplicationModule {}

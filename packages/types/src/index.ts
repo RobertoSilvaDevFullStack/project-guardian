@@ -123,3 +123,46 @@ export interface AuthResponse {
   refreshToken: string;
   expiresIn: number;
 }
+
+export type AuditActionKind =
+  | 'user_login'
+  | 'user_logout'
+  | 'project_registered'
+  | 'dependency_scan'
+  | 'dependency_update'
+  | 'build_executed'
+  | 'git_pull'
+  | 'git_commit'
+  | 'git_push'
+  | 'workspace_created';
+
+export type AuditResultKind = 'success' | 'failed';
+
+export interface AuditLogEntity {
+  id: string;
+  userId: string | null;
+  userEmail: string | null;
+  projectId: string | null;
+  projectName: string | null;
+  action: AuditActionKind;
+  result: AuditResultKind;
+  ipAddress: string | null;
+  message: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface PaginatedAuditLogsResponse {
+  data: AuditLogEntity[];
+  meta: PaginationMeta;
+}
+
+export interface ListAuditLogsParams {
+  user?: string;
+  project?: string;
+  action?: AuditActionKind;
+  from?: string;
+  to?: string;
+  page?: number;
+  limit?: number;
+}

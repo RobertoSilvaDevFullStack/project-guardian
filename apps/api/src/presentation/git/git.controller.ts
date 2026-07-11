@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@guardian/shared';
 import {
@@ -8,6 +8,8 @@ import {
   PushGitUseCase,
 } from '../../application/git/git.use-cases';
 import { Roles } from '../../infrastructure/auth/auth.decorators';
+import { CurrentUser } from '../../infrastructure/auth/current-user.decorator';
+import type { JwtPayload } from '../../domain/services/token.service.interface';
 import {
   CommitGitDto,
   GitOperationResponseDto,
@@ -32,8 +34,15 @@ export class GitController {
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Pull latest changes for project repository' })
   @ApiOkResponse({ type: GitOperationResponseDto })
-  async pull(@Param() params: ProjectGitParamDto): Promise<GitOperationResponseDto> {
-    const operation = await this.pullGitUseCase.execute(params.projectId);
+  async pull(
+    @Param() params: ProjectGitParamDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
+  ): Promise<GitOperationResponseDto> {
+    const operation = await this.pullGitUseCase.execute(params.projectId, {
+      userId: currentUser.sub,
+      ipAddress: ip,
+    });
     return toGitOperationResponseDto(operation);
   }
 
@@ -44,10 +53,13 @@ export class GitController {
   async commit(
     @Param() params: ProjectGitParamDto,
     @Body() body: CommitGitDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
   ): Promise<GitOperationResponseDto> {
     const operation = await this.commitGitUseCase.execute({
       projectId: params.projectId,
       message: body.message,
+      actor: { userId: currentUser.sub, ipAddress: ip },
     });
     return toGitOperationResponseDto(operation);
   }
@@ -56,8 +68,15 @@ export class GitController {
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Push commits to remote repository' })
   @ApiOkResponse({ type: GitOperationResponseDto })
-  async push(@Param() params: ProjectGitParamDto): Promise<GitOperationResponseDto> {
-    const operation = await this.pushGitUseCase.execute(params.projectId);
+  async push(
+    @Param() params: ProjectGitParamDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
+  ): Promise<GitOperationResponseDto> {
+    const operation = await this.pushGitUseCase.execute(params.projectId, {
+      userId: currentUser.sub,
+      ipAddress: ip,
+    });
     return toGitOperationResponseDto(operation);
   }
 

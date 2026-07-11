@@ -19,6 +19,7 @@ export const en: Messages = {
     dashboard: 'Dashboard',
     projects: 'Projects',
     settings: 'Settings',
+    auditLogs: 'Audit Logs',
   },
   header: {
     signOut: 'Sign out',
@@ -104,5 +105,30 @@ export const en: Messages = {
   },
   errors: {
     sessionExpired: 'Session expired',
+  },
+  audit: {
+    title: 'Audit Logs',
+    subtitle: 'Traceability for critical system actions',
+    loading: 'Loading audit logs...',
+    loadFailed: 'Failed to load audit logs.',
+    emptyTitle: 'No logs yet',
+    emptyDescription: 'Critical actions (login, build, git, etc.) will appear here.',
+    total: '{count} record(s)',
+    listDescription: 'User, project, result and timestamp for each action',
+    systemUser: 'System',
+    success: 'Success',
+    failed: 'Failed',
+    actions: {
+      user_login: 'Login',
+      user_logout: 'Logout',
+      project_registered: 'Projects registered',
+      dependency_scan: 'Dependency scan',
+      dependency_update: 'Dependency update',
+      build_executed: 'Build executed',
+      git_pull: 'Git pull',
+      git_commit: 'Git commit',
+      git_push: 'Git push',
+      workspace_created: 'Workspace created',
+    },
   },
 };

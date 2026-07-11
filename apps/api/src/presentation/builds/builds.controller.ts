@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@guardian/shared';
 import {
@@ -8,6 +8,8 @@ import {
   RunBuildUseCase,
 } from '../../application/builds/build.use-cases';
 import { Roles } from '../../infrastructure/auth/auth.decorators';
+import { CurrentUser } from '../../infrastructure/auth/current-user.decorator';
+import type { JwtPayload } from '../../domain/services/token.service.interface';
 import {
   BuildIdParamDto,
   BuildLogsResponseDto,
@@ -33,11 +35,14 @@ export class ProjectBuildController {
   async run(
     @Param() params: ProjectBuildParamDto,
     @Body() body: RunBuildDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
   ): Promise<RunBuildResponseDto> {
     const result = await this.runBuildUseCase.execute({
       projectId: params.projectId,
       autoCommit: body.autoCommit,
       autoPush: body.autoPush,
+      actor: { userId: currentUser.sub, ipAddress: ip },
     });
 
     return {

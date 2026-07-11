@@ -9,11 +9,14 @@ import {
   ProjectRepository,
 } from '../../domain';
 import { ScanDependenciesUseCase } from './dependency-scan.use-cases';
+import type { AuditActor } from '../../domain/entities/audit-log.entity';
+import { RecordAuditLogUseCase } from '../audit/audit-log.use-cases';
 
 export interface UpdateDependenciesInput {
   projectId: string;
   autoCommit?: boolean;
   autoPush?: boolean;
+  actor?: AuditActor;
 }
 
 function mapPackageManagerToKind(packageManager: PackageManager | null): PackageManagerKind {
@@ -37,6 +40,7 @@ export class UpdateDependenciesUseCase {
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
     @Inject(DEPENDENCY_REPOSITORY) private readonly dependencyRepository: DependencyRepository,
     private readonly scanDependenciesUseCase: ScanDependenciesUseCase,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
   async execute(input: UpdateDependenciesInput) {
@@ -63,6 +67,18 @@ export class UpdateDependenciesUseCase {
 
     if (updateResult.success) {
       await this.scanDependenciesUseCase.execute(input.projectId);
+    }
+
+    if (input.actor) {
+      await this.recordAuditLogUseCase.execute({
+        userId: input.actor.userId,
+        projectId: input.projectId,
+        action: 'dependency_update',
+        result: run.status,
+        ipAddress: input.actor.ipAddress,
+        message: run.command,
+        metadata: { runId: run.id },
+      });
     }
 
     return {

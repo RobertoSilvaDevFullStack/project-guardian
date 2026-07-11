@@ -1,7 +1,9 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { createGitOperationService } from '@guardian/git';
 import { GIT_REPOSITORY, GitRepository, PROJECT_REPOSITORY, ProjectRepository } from '../../domain';
+import type { AuditActor } from '../../domain/entities/audit-log.entity';
 import type { GitOperationRun } from '../../domain/entities/git.entity';
+import { RecordAuditLogUseCase } from '../audit/audit-log.use-cases';
 
 async function persistGitResult(
   repository: GitRepository,
@@ -23,6 +25,37 @@ async function persistGitResult(
   });
 }
 
+async function recordGitAudit(
+  recordAuditLogUseCase: RecordAuditLogUseCase,
+  actor: AuditActor | undefined,
+  projectId: string,
+  operation: GitOperationRun,
+): Promise<void> {
+  if (!actor) {
+    return;
+  }
+
+  const actionMap = {
+    pull: 'git_pull',
+    commit: 'git_commit',
+    push: 'git_push',
+  } as const;
+
+  await recordAuditLogUseCase.execute({
+    userId: actor.userId,
+    projectId,
+    action: actionMap[operation.operation],
+    result: operation.status,
+    ipAddress: actor.ipAddress,
+    message: operation.message,
+    metadata: {
+      operationId: operation.id,
+      command: operation.command,
+      exitCode: operation.exitCode,
+    },
+  });
+}
+
 @Injectable()
 export class PullGitUseCase {
   private readonly gitService = createGitOperationService();
@@ -30,9 +63,10 @@ export class PullGitUseCase {
   constructor(
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
     @Inject(GIT_REPOSITORY) private readonly gitRepository: GitRepository,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
-  async execute(projectId: string): Promise<GitOperationRun> {
+  async execute(projectId: string, actor?: AuditActor): Promise<GitOperationRun> {
     const project = await this.projectRepository.findById(projectId);
 
     if (!project) {
@@ -41,7 +75,9 @@ export class PullGitUseCase {
 
     try {
       const result = await this.gitService.pull(project.localPath);
-      return persistGitResult(this.gitRepository, projectId, result);
+      const operation = await persistGitResult(this.gitRepository, projectId, result);
+      await recordGitAudit(this.recordAuditLogUseCase, actor, projectId, operation);
+      return operation;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Git pull failed';
 
@@ -57,6 +93,7 @@ export class PullGitUseCase {
 export interface CommitGitInput {
   projectId: string;
   message: string;
+  actor?: AuditActor;
 }
 
 @Injectable()
@@ -66,6 +103,7 @@ export class CommitGitUseCase {
   constructor(
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
     @Inject(GIT_REPOSITORY) private readonly gitRepository: GitRepository,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
   async execute(input: CommitGitInput): Promise<GitOperationRun> {
@@ -77,7 +115,9 @@ export class CommitGitUseCase {
 
     try {
       const result = await this.gitService.commit(project.localPath, input.message);
-      return persistGitResult(this.gitRepository, input.projectId, result);
+      const operation = await persistGitResult(this.gitRepository, input.projectId, result);
+      await recordGitAudit(this.recordAuditLogUseCase, input.actor, input.projectId, operation);
+      return operation;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Git commit failed';
 
@@ -97,9 +137,10 @@ export class PushGitUseCase {
   constructor(
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
     @Inject(GIT_REPOSITORY) private readonly gitRepository: GitRepository,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
-  async execute(projectId: string): Promise<GitOperationRun> {
+  async execute(projectId: string, actor?: AuditActor): Promise<GitOperationRun> {
     const project = await this.projectRepository.findById(projectId);
 
     if (!project) {
@@ -108,7 +149,9 @@ export class PushGitUseCase {
 
     try {
       const result = await this.gitService.push(project.localPath);
-      return persistGitResult(this.gitRepository, projectId, result);
+      const operation = await persistGitResult(this.gitRepository, projectId, result);
+      await recordGitAudit(this.recordAuditLogUseCase, actor, projectId, operation);
+      return operation;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Git push failed';
 

@@ -4,6 +4,7 @@ import { InfrastructureModule } from '../infrastructure/infrastructure.module';
 import { BuildsModule } from './builds/builds.module';
 import { DependenciesModule } from './dependencies/dependencies.module';
 import { GitModule } from './git/git.module';
+import { AuditModule } from './audit/audit.module';
 import { ScannerModule } from './scanner/scanner.module';
 import { AuthModule } from './auth/auth.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -26,6 +27,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     DependenciesModule,
     BuildsModule,
     GitModule,
+    AuditModule,
   ],
 })
 export class PresentationModule {}

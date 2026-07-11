@@ -46,6 +46,24 @@ enum GitOperationStatus {
   FAILED
 }
 
+enum AuditAction {
+  USER_LOGIN
+  USER_LOGOUT
+  PROJECT_REGISTERED
+  DEPENDENCY_SCAN
+  DEPENDENCY_UPDATE
+  BUILD_EXECUTED
+  GIT_PULL
+  GIT_COMMIT
+  GIT_PUSH
+  WORKSPACE_CREATED
+}
+
+enum AuditResult {
+  SUCCESS
+  FAILED
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   email         String         @unique @db.VarChar(255)
@@ -56,6 +74,7 @@ model User {
   updatedAt     DateTime       @updatedAt @map("updated_at")
   deletedAt     DateTime?      @map("deleted_at")
   refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
 
   @@map("users")
 }
@@ -105,6 +124,7 @@ model Project {
   dependencyScans DependencyScanRun[]
   builds         BuildRun[]
   gitOperations  GitOperationRun[]
+  auditLogs      AuditLog[]
 
   @@unique([workspaceId, slug])
   @@index([workspaceId])
@@ -199,4 +219,23 @@ model GitOperationRun {
 
   @@index([projectId, startedAt])
   @@map("git_operation_runs")
+}
+
+model AuditLog {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String?     @map("user_id") @db.Uuid
+  projectId String?     @map("project_id") @db.Uuid
+  action    AuditAction
+  result    AuditResult
+  ipAddress String?     @map("ip_address") @db.VarChar(45)
+  message   String?     @db.VarChar(500)
+  metadata  Json?
+  createdAt DateTime    @default(now()) @map("created_at")
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  project   Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([projectId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
 }

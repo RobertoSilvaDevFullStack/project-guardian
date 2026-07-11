@@ -8,6 +8,12 @@ export {
   type GitOperationRunStatus,
 } from './entities/git.entity';
 export {
+  AuditLog,
+  type AuditActionKind,
+  type AuditActor,
+  type AuditResultKind,
+} from './entities/audit-log.entity';
+export {
   ProjectDependency,
   DependencyScanRun,
   DependencyUpdateRun,
@@ -58,6 +64,13 @@ export {
   type ListGitHistoryFilter,
   type PaginatedGitOperations,
 } from './repositories/git.repository';
+export {
+  AUDIT_LOG_REPOSITORY,
+  type AuditLogRepository,
+  type CreateAuditLogInput,
+  type ListAuditLogsFilter,
+  type PaginatedAuditLogs,
+} from './repositories/audit-log.repository';
 export {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRecord,

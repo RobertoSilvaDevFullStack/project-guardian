@@ -9,10 +9,17 @@ import {
   ProjectRepository,
 } from '../../domain';
 import type { ProjectDependency, DependencyScanRun } from '../../domain/entities/dependency.entity';
+import type { AuditActor } from '../../domain/entities/audit-log.entity';
+import { RecordAuditLogUseCase } from '../audit/audit-log.use-cases';
 
 export interface ScanDependenciesResult {
   scanRun: DependencyScanRun;
   dependencies: ProjectDependency[];
+}
+
+export interface ScanDependenciesInput {
+  projectId: string;
+  actor?: AuditActor;
 }
 
 function mapPackageManagerToKind(
@@ -37,9 +44,12 @@ export class ScanDependenciesUseCase {
   constructor(
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
     @Inject(DEPENDENCY_REPOSITORY) private readonly dependencyRepository: DependencyRepository,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
-  async execute(projectId: string): Promise<ScanDependenciesResult> {
+  async execute(input: ScanDependenciesInput | string): Promise<ScanDependenciesResult> {
+    const projectId = typeof input === 'string' ? input : input.projectId;
+    const actor = typeof input === 'string' ? undefined : input.actor;
     const project = await this.projectRepository.findById(projectId);
 
     if (!project) {
@@ -58,6 +68,21 @@ export class ScanDependenciesUseCase {
     });
 
     const dependencies = await this.dependencyRepository.findByProjectId(projectId);
+
+    if (actor) {
+      await this.recordAuditLogUseCase.execute({
+        userId: actor.userId,
+        projectId,
+        action: 'dependency_scan',
+        result: 'success',
+        ipAddress: actor.ipAddress,
+        metadata: {
+          scanRunId: scanRun.id,
+          totalCount: scanRun.totalCount,
+          outdatedCount: scanRun.outdatedCount,
+        },
+      });
+    }
 
     return { scanRun, dependencies };
   }

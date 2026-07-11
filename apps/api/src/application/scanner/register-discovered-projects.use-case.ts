@@ -2,13 +2,16 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { PackageManager } from '@guardian/shared';
 import type { DiscoveredProject, PackageManagerKind } from '@guardian/scanner';
 import { Project, PROJECT_REPOSITORY, ProjectRepository } from '../../domain';
+import type { AuditActor } from '../../domain/entities/audit-log.entity';
 import { slugify } from '../../domain/services/slug.util';
+import { RecordAuditLogUseCase } from '../audit/audit-log.use-cases';
 import { DiscoverProjectsUseCase } from './discover-projects.use-case';
 
 export interface RegisterDiscoveredProjectsInput {
   workspaceId: string;
   rootPath: string;
   maxDepth?: number;
+  actor?: AuditActor;
 }
 
 export interface RegisterDiscoveredProjectsResult {
@@ -46,6 +49,7 @@ export class RegisterDiscoveredProjectsUseCase {
   constructor(
     private readonly discoverProjectsUseCase: DiscoverProjectsUseCase,
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
   async execute(input: RegisterDiscoveredProjectsInput): Promise<RegisterDiscoveredProjectsResult> {
@@ -94,6 +98,23 @@ export class RegisterDiscoveredProjectsUseCase {
       });
       created += 1;
       projects.push(project);
+    }
+
+    if (input.actor) {
+      await this.recordAuditLogUseCase.execute({
+        userId: input.actor.userId,
+        action: 'project_registered',
+        result: 'success',
+        ipAddress: input.actor.ipAddress,
+        message: `Registered ${created} created, ${updated} updated from ${input.rootPath}`,
+        metadata: {
+          workspaceId: input.workspaceId,
+          rootPath: input.rootPath,
+          discovered: discovered.length,
+          created,
+          updated,
+        },
+      });
     }
 
     return {

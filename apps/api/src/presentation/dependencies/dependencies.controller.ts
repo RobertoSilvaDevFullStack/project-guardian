@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@guardian/shared';
 import {
@@ -10,6 +10,8 @@ import {
   UpdateDependenciesUseCase,
 } from '../../application/dependencies/dependency-update.use-cases';
 import { Roles } from '../../infrastructure/auth/auth.decorators';
+import { CurrentUser } from '../../infrastructure/auth/current-user.decorator';
+import type { JwtPayload } from '../../domain/services/token.service.interface';
 import {
   ListDependenciesResponseDto,
   ListDependencyHistoryQueryDto,
@@ -50,8 +52,15 @@ export class DependenciesController {
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Scan and refresh project dependencies' })
   @ApiOkResponse({ type: ScanDependenciesResponseDto })
-  async check(@Param() params: ProjectDependencyParamDto): Promise<ScanDependenciesResponseDto> {
-    const result = await this.scanDependenciesUseCase.execute(params.projectId);
+  async check(
+    @Param() params: ProjectDependencyParamDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
+  ): Promise<ScanDependenciesResponseDto> {
+    const result = await this.scanDependenciesUseCase.execute({
+      projectId: params.projectId,
+      actor: { userId: currentUser.sub, ipAddress: ip },
+    });
 
     return {
       scanRun: toDependencyScanRunResponseDto(result.scanRun),
@@ -66,11 +75,14 @@ export class DependenciesController {
   async update(
     @Param() params: ProjectDependencyParamDto,
     @Body() body: UpdateDependenciesDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
   ): Promise<UpdateDependenciesResponseDto> {
     const result = await this.updateDependenciesUseCase.execute({
       projectId: params.projectId,
       autoCommit: body.autoCommit,
       autoPush: body.autoPush,
+      actor: { userId: currentUser.sub, ipAddress: ip },
     });
 
     return {

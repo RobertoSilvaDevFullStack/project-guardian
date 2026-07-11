@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FolderKanban, LayoutDashboard, Settings } from 'lucide-react';
+import { FolderKanban, LayoutDashboard, ScrollText, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLocale } from '@/providers/locale-provider';
 
@@ -13,6 +13,7 @@ export function Sidebar(): ReactNode {
   const navItems = [
     { label: t('nav.dashboard'), icon: LayoutDashboard, href: '/' },
     { label: t('nav.projects'), icon: FolderKanban, href: '/projects' },
+    { label: t('nav.auditLogs'), icon: ScrollText, href: '/audit-logs' },
     { label: t('nav.settings'), icon: Settings, href: '/settings' },
   ];
 

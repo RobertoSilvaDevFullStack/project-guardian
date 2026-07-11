@@ -20,6 +20,7 @@ export const ptBR: Messages = {
     dashboard: 'Dashboard',
     projects: 'Projetos',
     settings: 'Configurações',
+    auditLogs: 'Auditoria',
   },
   header: {
     signOut: 'Sair',
@@ -108,5 +109,30 @@ export const ptBR: Messages = {
   },
   errors: {
     sessionExpired: 'Sessão expirada',
+  },
+  audit: {
+    title: 'Logs de auditoria',
+    subtitle: 'Rastreabilidade de ações críticas no sistema',
+    loading: 'Carregando logs...',
+    loadFailed: 'Falha ao carregar os logs de auditoria.',
+    emptyTitle: 'Nenhum log ainda',
+    emptyDescription: 'As ações críticas (login, build, git, etc.) aparecerão aqui.',
+    total: '{count} registro(s)',
+    listDescription: 'Usuário, projeto, resultado e horário de cada ação',
+    systemUser: 'Sistema',
+    success: 'Sucesso',
+    failed: 'Falha',
+    actions: {
+      user_login: 'Login',
+      user_logout: 'Logout',
+      project_registered: 'Projetos registrados',
+      dependency_scan: 'Scan de dependências',
+      dependency_update: 'Atualização de dependências',
+      build_executed: 'Build executado',
+      git_pull: 'Git pull',
+      git_commit: 'Git commit',
+      git_push: 'Git push',
+      workspace_created: 'Workspace criado',
+    },
   },
 };

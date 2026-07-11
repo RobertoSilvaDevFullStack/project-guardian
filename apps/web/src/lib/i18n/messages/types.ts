@@ -17,6 +17,7 @@ export interface Messages {
     dashboard: string;
     projects: string;
     settings: string;
+    auditLogs: string;
   };
   header: {
     signOut: string;
@@ -101,5 +102,30 @@ export interface Messages {
   };
   errors: {
     sessionExpired: string;
+  };
+  audit: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadFailed: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    total: string;
+    listDescription: string;
+    systemUser: string;
+    success: string;
+    failed: string;
+    actions: {
+      user_login: string;
+      user_logout: string;
+      project_registered: string;
+      dependency_scan: string;
+      dependency_update: string;
+      build_executed: string;
+      git_pull: string;
+      git_commit: string;
+      git_push: string;
+      workspace_created: string;
+    };
   };
 }

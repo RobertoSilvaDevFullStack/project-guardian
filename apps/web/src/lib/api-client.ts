@@ -4,6 +4,8 @@ import type {
   DiscoverProjectsResponse,
   GlobalDashboardResponse,
   HealthCheckResponse,
+  ListAuditLogsParams,
+  PaginatedAuditLogsResponse,
   PaginatedProjectsResponse,
   PaginatedWorkspacesResponse,
   RegisterDiscoveredProjectsInput,
@@ -234,6 +236,21 @@ export async function registerDiscoveredProjects(
     method: 'POST',
     body: JSON.stringify(input),
   });
+}
+
+export async function fetchAuditLogs(
+  params?: ListAuditLogsParams,
+): Promise<PaginatedAuditLogsResponse> {
+  const search = new URLSearchParams();
+  search.set('page', String(params?.page ?? 1));
+  search.set('limit', String(params?.limit ?? 50));
+  if (params?.user) search.set('user', params.user);
+  if (params?.project) search.set('project', params.project);
+  if (params?.action) search.set('action', params.action);
+  if (params?.from) search.set('from', params.from);
+  if (params?.to) search.set('to', params.to);
+
+  return apiRequest<PaginatedAuditLogsResponse>(`/audit-logs?${search.toString()}`);
 }
 
 export { API_BASE_URL };

@@ -9,11 +9,14 @@ import {
   ProjectRepository,
 } from '../../domain';
 import type { BuildLogs, BuildRun } from '../../domain/entities/build.entity';
+import type { AuditActor } from '../../domain/entities/audit-log.entity';
+import { RecordAuditLogUseCase } from '../audit/audit-log.use-cases';
 
 export interface RunBuildInput {
   projectId: string;
   autoCommit?: boolean;
   autoPush?: boolean;
+  actor?: AuditActor;
 }
 
 function mapPackageManagerToKind(packageManager: PackageManager | null): PackageManagerKind {
@@ -36,6 +39,7 @@ export class RunBuildUseCase {
   constructor(
     @Inject(PROJECT_REPOSITORY) private readonly projectRepository: ProjectRepository,
     @Inject(BUILD_REPOSITORY) private readonly buildRepository: BuildRepository,
+    private readonly recordAuditLogUseCase: RecordAuditLogUseCase,
   ) {}
 
   async execute(input: RunBuildInput): Promise<{
@@ -78,6 +82,22 @@ export class RunBuildUseCase {
       completedAt: buildResult.completedAt,
       durationMs: buildResult.durationMs,
     });
+
+    if (input.actor) {
+      await this.recordAuditLogUseCase.execute({
+        userId: input.actor.userId,
+        projectId: input.projectId,
+        action: 'build_executed',
+        result: build.status,
+        ipAddress: input.actor.ipAddress,
+        message: build.command,
+        metadata: {
+          buildId: build.id,
+          exitCode: build.exitCode,
+          durationMs: build.durationMs,
+        },
+      });
+    }
 
     return {
       build,

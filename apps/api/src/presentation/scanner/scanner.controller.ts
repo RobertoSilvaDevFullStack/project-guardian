@@ -1,9 +1,11 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Ip, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@guardian/shared';
 import { DiscoverProjectsUseCase } from '../../application/scanner/discover-projects.use-case';
 import { RegisterDiscoveredProjectsUseCase } from '../../application/scanner/register-discovered-projects.use-case';
 import { Roles } from '../../infrastructure/auth/auth.decorators';
+import { CurrentUser } from '../../infrastructure/auth/current-user.decorator';
+import type { JwtPayload } from '../../domain/services/token.service.interface';
 import { toProjectResponseDto } from '../projects/projects.mapper';
 import {
   DiscoverProjectsDto,
@@ -59,11 +61,14 @@ export class ScannerController {
   @ApiOkResponse({ type: RegisterDiscoveredProjectsResponseDto })
   async register(
     @Body() body: RegisterDiscoveredProjectsDto,
+    @CurrentUser() currentUser: JwtPayload,
+    @Ip() ip: string,
   ): Promise<RegisterDiscoveredProjectsResponseDto> {
     const result = await this.registerDiscoveredProjectsUseCase.execute({
       workspaceId: body.workspaceId,
       rootPath: body.rootPath,
       maxDepth: body.maxDepth,
+      actor: { userId: currentUser.sub, ipAddress: ip },
     });
 
     return {
