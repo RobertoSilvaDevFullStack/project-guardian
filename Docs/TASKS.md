@@ -11,20 +11,20 @@ Purpose: Execution Backlog
 # CURRENT PHASE
 
 ```txt
-PHASE 7
-AUDIT & MVP COMPLETION
+PHASE 8
+GUARDIAN AGENTS
 ```
 
 Current Sprint:
 
 ```txt
-SPRINT 7 — Audit Module (Complete)
+SPRINT 8 — Agent CRUD (Complete)
 ```
 
 Previous:
 
 ```txt
-SPRINT 6 — Dashboard Integration (Complete)
+SPRINT 7 — Audit Module (Complete)
 ```
 
 ---
@@ -321,6 +321,29 @@ Tasks:
 
 ---
 
+# SPRINT 8
+
+## Guardian Agents — CRUD
+
+Priority:
+
+```txt
+P0
+```
+
+Tasks:
+
+- [x] AiProvider + ProjectAgent Prisma models
+- [x] Seed default AI providers (mock, ollama, openai, hermes)
+- [x] Agent repository + use cases
+- [x] GET /agents (list with filters)
+- [x] POST /agents (create)
+- [x] GET /agents/{id}
+- [x] PATCH /agents/{id}
+- [x] DELETE /agents/{id}
+
+---
+
 # MVP CHECKPOINT
 
 Before continuing, validate:
@@ -433,7 +456,7 @@ Do not start before MVP completion.
 
 ## Guardian Agents
 
-- [ ] Agent CRUD
+- [x] Agent CRUD
 - [ ] Agent Execution
 - [ ] Agent Memory
 - [ ] Agent Recommendations

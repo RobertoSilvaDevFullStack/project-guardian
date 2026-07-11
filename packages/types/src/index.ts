@@ -166,3 +166,50 @@ export interface ListAuditLogsParams {
   page?: number;
   limit?: number;
 }
+
+export interface AgentEntity {
+  id: string;
+  projectId: string;
+  providerId: string;
+  providerName: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  systemPrompt: string;
+  model: string | null;
+  temperature: number | null;
+  isActive: boolean;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateAgentInput {
+  projectId: string;
+  providerId: string;
+  name: string;
+  slug?: string;
+  description?: string;
+  systemPrompt: string;
+  model?: string;
+  temperature?: number;
+  isActive?: boolean;
+  isDefault?: boolean;
+}
+
+export interface UpdateAgentInput {
+  name?: string;
+  slug?: string;
+  description?: string | null;
+  systemPrompt?: string;
+  providerId?: string;
+  model?: string | null;
+  temperature?: number | null;
+  isActive?: boolean;
+  isDefault?: boolean;
+}
+
+export interface PaginatedAgentsResponse {
+  data: AgentEntity[];
+  meta: PaginationMeta;
+}

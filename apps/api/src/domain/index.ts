@@ -13,6 +13,7 @@ export {
   type AuditActor,
   type AuditResultKind,
 } from './entities/audit-log.entity';
+export { AiProvider, ProjectAgent, type AiProviderKind } from './entities/agent.entity';
 export {
   ProjectDependency,
   DependencyScanRun,
@@ -71,6 +72,14 @@ export {
   type ListAuditLogsFilter,
   type PaginatedAuditLogs,
 } from './repositories/audit-log.repository';
+export {
+  AGENT_REPOSITORY,
+  type AgentRepository,
+  type CreateAgentData,
+  type ListAgentsFilter,
+  type PaginatedAgents,
+  type UpdateAgentData,
+} from './repositories/agent.repository';
 export {
   REFRESH_TOKEN_REPOSITORY,
   type RefreshTokenRecord,

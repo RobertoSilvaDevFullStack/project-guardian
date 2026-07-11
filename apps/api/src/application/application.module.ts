@@ -28,6 +28,13 @@ import {
   ListAuditLogsUseCase,
   RecordAuditLogUseCase,
 } from './audit/audit-log.use-cases';
+import {
+  CreateAgentUseCase,
+  DeleteAgentUseCase,
+  GetAgentUseCase,
+  ListAgentsUseCase,
+  UpdateAgentUseCase,
+} from './agents/agent.use-cases';
 import { LoginUseCase } from './auth/login.use-case';
 import { LogoutUseCase } from './auth/logout.use-case';
 import { RefreshTokenUseCase } from './auth/refresh-token.use-case';
@@ -91,6 +98,11 @@ import {
     RecordAuditLogUseCase,
     ListAuditLogsUseCase,
     GetAuditLogUseCase,
+    CreateAgentUseCase,
+    ListAgentsUseCase,
+    GetAgentUseCase,
+    UpdateAgentUseCase,
+    DeleteAgentUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -131,6 +143,11 @@ import {
     RecordAuditLogUseCase,
     ListAuditLogsUseCase,
     GetAuditLogUseCase,
+    CreateAgentUseCase,
+    ListAgentsUseCase,
+    GetAgentUseCase,
+    UpdateAgentUseCase,
+    DeleteAgentUseCase,
   ],
 })
 export class ApplicationModule {}

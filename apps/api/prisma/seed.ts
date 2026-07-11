@@ -1,4 +1,4 @@
-import { PrismaClient, UserRole } from '@prisma/client';
+import { PrismaClient, UserRole, AiProviderType } from '@prisma/client';
 import * as argon2 from 'argon2';
 
 const prisma = new PrismaClient();
@@ -39,6 +39,21 @@ async function main(): Promise<void> {
       description: 'Default monitoring workspace',
     },
   });
+
+  const providers = [
+    { slug: 'mock', name: 'Mock Provider', type: AiProviderType.MOCK },
+    { slug: 'ollama', name: 'Ollama', type: AiProviderType.OLLAMA },
+    { slug: 'openai', name: 'OpenAI', type: AiProviderType.OPENAI },
+    { slug: 'hermes', name: 'Hermes', type: AiProviderType.HERMES },
+  ] as const;
+
+  for (const provider of providers) {
+    await prisma.aiProvider.upsert({
+      where: { slug: provider.slug },
+      update: { name: provider.name, type: provider.type, isActive: true },
+      create: { name: provider.name, slug: provider.slug, type: provider.type },
+    });
+  }
 
   console.log(`Seeded admin user: ${email}`);
 }
