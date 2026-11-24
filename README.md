@@ -53,10 +53,10 @@ pnpm --filter @guardian/api db:seed
 # Login
 curl -X POST http://localhost:3001/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@guardian.dev","password":"Admin@Guardian123"}'
+-d '{"email":"<SEED_ADMIN_EMAIL>","password":"<SEED_ADMIN_PASSWORD>"}'
 ```
 
-Default admin: `admin@guardian.dev` / `Admin@Guardian123` (override via `SEED_ADMIN_*` env vars).
+Admin inicial: defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD no .env antes de rodar o seed (veja .env.example).
 
 ### Workspaces & Projects (Sprint 1.2)
 
